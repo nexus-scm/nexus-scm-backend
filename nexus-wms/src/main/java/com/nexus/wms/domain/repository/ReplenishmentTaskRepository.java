@@ -1,0 +1,13 @@
+package com.nexus.wms.domain.repository;
+
+import com.nexus.wms.domain.model.ReplenishmentTaskEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface ReplenishmentTaskRepository extends JpaRepository<ReplenishmentTaskEntity, UUID> {
+    List<ReplenishmentTaskEntity> findByTenantIdOrderByCreatedAtDesc(UUID tenantId);
+    Optional<ReplenishmentTaskEntity> findByIdAndTenantId(UUID id, UUID tenantId);
+}
