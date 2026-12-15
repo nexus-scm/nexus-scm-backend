@@ -1,0 +1,5 @@
+{
+  "name": "Nexus SCM Cloud Backend",
+  "description": "Enterprise multi-tenant Supply Chain Management REST API covering Identity & RBAC, Organizations, Products, Inventory Ledger & Reservations, Order Management (OMS), and Analytics.",
+  "requestFramePermissions": []
+}
