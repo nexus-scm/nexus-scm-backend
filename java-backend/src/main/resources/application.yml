@@ -1,0 +1,88 @@
+server:
+  port: ${SERVER_PORT:${PORT:8080}}
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: nexus-scm-backend
+  datasource:
+    url: jdbc:postgresql://${SQL_HOST:localhost}:${SQL_PORT:5432}/${SQL_DB_NAME:nexus_scm}
+    username: ${SQL_USER:nexus_user}
+    password: ${SQL_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+      connection-timeout: 15000
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BROKERS:localhost:9092}}
+    producer:
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: nexus-scm-control-tower
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: nexus-scm-backend
+
+springdoc:
+  api-docs:
+    path: /openapi.json
+  swagger-ui:
+    path: /swagger-ui
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-to-a-strong-random-64-char-secret-in-production-env}
+    access-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+    refresh-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${ALLOWED_ORIGINS:*}}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    outbox-poll-ms: ${OUTBOX_POLL_MS:3000}
+  redis:
+    enabled: ${REDIS_ENABLED:false}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  rate-limit:
+    max-requests-per-minute: ${RATE_LIMIT_RPM:600}
+
+logging:
+  level:
+    root: INFO
+    com.nexus.scm: INFO
